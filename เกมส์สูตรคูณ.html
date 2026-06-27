@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เกมสูตรคูณแสนสนุก ท้าทายสมอง 🎵</title>
+    <!-- โหลด Tailwind CSS สำหรับการจัดเลย์เอาต์ที่รวดเร็วและสวยงามบน Tablet -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes bounceSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bounce-slow {
+            animation: bounceSlow 3s ease-in-out infinite;
+        }
+        .text-outline {
+            text-shadow: 4px 4px 0px #000, -1px -1px 0px #000, 1px -1px 0px #000, -1px 1px 0px #000, 1px 1px 0px #000;
+        }
+        /* ปรับแต่งสำหรับ Tablet ป้องกันการคลุมดำปุ่มเวลาจิ้มเร็วซ้ำๆ */
+        button {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-sky-100 min-h-screen flex flex-col justify-between font-sans text-gray-800 p-3 md:p-6 select-none">
+
+    <!-- ส่วนหัวแอปพลิเคชัน -->
+    <header class="max-w-4xl w-full mx-auto bg-white rounded-2xl shadow-md p-4 flex flex-col md:flex-row items-center justify-between gap-4 border-4 border-yellow-300">
+        <div class="flex items-center gap-3">
+            <div class="bg-rose-500 text-white p-3 rounded-full shadow-inner animate-pulse">
+                <!-- ไอคอนหนังสือ -->
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-rose-600 tracking-wide">
+                    เกมสูตรคูณอัจฉริยะ ท้าทายสมอง 🎵
+                </h1>
+                <p class="text-xs md:text-sm text-gray-500 font-semibold mt-0.5">
+                    ฝึกฝนสูตรคูณ แม่ 2-12 ปรับเวลาคิดเลขเร็ว และโหมดสุ่มลับสมองสลับแม่บน Tablet
+                </p>
+            </div>
+        </div>
+
+        <!-- ปุ่มด่วนสลับเปิด-ปิดเสียงลำโพง (Mute/Unmute) -->
+        <button onclick="toggleMute()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 p-3 rounded-xl border-2 border-gray-300 transition-all cursor-pointer">
+            <span id="sound-btn-icon" class="text-xl">🔊</span>
+        </button>
+    </header>
+
+    <!-- บล็อกแกนกลางการแสดงผลของเกม -->
+    <main class="max-w-3xl w-full mx-auto my-6 flex-grow flex flex-col justify-center">
+        
+        <!-- 1. หน้าแรกแสดงเมนูเลือกแม่สูตรคูณ (Menu View) -->
+        <div id="menu-view" class="bg-white rounded-3xl shadow-xl p-6 border-8 border-cyan-400 relative overflow-hidden">
+            <div class="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-rose-200 rounded-full opacity-40 blur-lg"></div>
+            <div class="absolute bottom-0 left-0 -ml-6 -mb-6 w-32 h-32 bg-yellow-200 rounded-full opacity-40 blur-lg"></div>
+
+            <div class="text-center mb-6">
+                <span class="inline-block bg-amber-100 text-amber-800 text-xs font-black uppercase px-3 py-1 rounded-full mb-1">
+                    โหมดเกมทดสอบความเร็วระดับชั้นประถมศึกษา
+                </span>
+                <h2 class="text-2xl md:text-3xl font-black text-cyan-600 font-sans">
+                    เลือกโหมดท้าทายสูตรคูณของคุณหนู!
+                </h2>
+                <p class="text-gray-500 text-xs md:text-sm mt-1 font-semibold">
+                    เลือกปรับตั้งเวลาและสัมผัสโจทย์สูตรคูณแสนสนุกได้เลยจ้า!
+                </p>
+            </div>
+
+            <!-- ส่วนควบคุมความยาก ปรับตั้งเวลาจับเวลาได้อย่างอิสระตามระดับของผู้เรียน -->
+            <div class="bg-sky-50 border-4 border-sky-200 p-4 rounded-2xl mb-6">
+                <span class="block text-center text-xs font-bold text-sky-800 mb-2.5">⏱️ ปรับตั้งเวลาจำกัดต่อโจทย์ข้อ (ปรับความยากง่ายตามระดับผู้เรียน)</span>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <button id="time-limit-3" onclick="selectTimeLimit(3.0)" class="py-2.5 px-2 rounded-xl text-xs font-black border-2 transition-all shadow-sm flex flex-col items-center justify-center gap-0.5 bg-rose-500 text-white border-rose-600">
+                        <span>⚡ สายฟ้าแลบ</span>
+                        <span class="font-extrabold text-[10px]">จับเวลา 3 วินาที</span>
+                    </button>
+                    <button id="time-limit-5" onclick="selectTimeLimit(5.0)" class="py-2.5 px-2 rounded-xl text-xs font-black border-2 transition-all shadow-sm flex flex-col items-center justify-center gap-0.5 bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
+                        <span>⏰ ทั่วไป</span>
+                        <span class="font-extrabold text-[10px]">จับเวลา 5 วินาที</span>
+                    </button>
+                    <button id="time-limit-10" onclick="selectTimeLimit(10.0)" class="py-2.5 px-2 rounded-xl text-xs font-black border-2 transition-all shadow-sm flex flex-col items-center justify-center gap-0.5 bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
+                        <span>🐢 ฝึกฝนใหม่</span>
+                        <span class="font-extrabold text-[10px]">จับเวลา 10 วินาที</span>
+                    </button>
+                    <button id="time-limit-0" onclick="selectTimeLimit(0)" class="py-2.5 px-2 rounded-xl text-xs font-black border-2 transition-all shadow-sm flex flex-col items-center justify-center gap-0.5 bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
+                        <span>Infinity ♾️</span>
+                        <span class="font-extrabold text-[10px]">ชิวสบาย ไม่จับเวลา</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ปุ่มเปิดโหมดสุ่มพิเศษขนาดใหญ่ยักษ์ สลับแม่สะใจ -->
+            <div class="mb-6">
+                <button onclick="startGame('random')" class="w-full bg-gradient-to-r from-purple-500 via-pink-500 to-rose-500 hover:from-purple-600 hover:to-rose-600 text-white font-black text-2xl py-5 px-6 rounded-3xl border-b-8 border-purple-800 active:border-b-2 active:scale-98 transition-all shadow-xl flex flex-col sm:flex-row items-center justify-center gap-3 cursor-pointer">
+                    <span class="text-4xl">🔀</span>
+                    <div class="text-center sm:text-left">
+                        <div class="font-extrabold tracking-wide text-xl md:text-2xl">🔥 โหมดสุ่มรวมมิตรทุกแม่! (แม่ 2-12)</div>
+                        <div class="text-xs opacity-95 font-semibold mt-1">สับเปลี่ยนโจทย์ไม่ซ้ำแม่ในแต่ละข้อ ท้าทายสมองประลองไหวพริบสูงสุด!</div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="relative flex py-2 items-center">
+                <div class="flex-grow border-t border-gray-300"></div>
+                <span class="flex-shrink mx-4 text-gray-400 text-xs font-black">หรือ ท่องเฉพาะด่านแยกแม่</span>
+                <div class="flex-grow border-t border-gray-300"></div>
+            </div>
+
+            <!-- ตารางปุ่มเลือกแม่สูตรคูณ 2-12 -->
+            <div id="table-buttons-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-4">
+                <!-- เจนสคริปต์ปุ่มแม่ต่างๆ จะถูกสร้างขึ้นที่นี่ -->
+            </div>
+        </div>
+
+        <!-- 2. หน้าจอหลักขณะกำลังเล่นเกม (Playing View) -->
+        <div id="playing-view" class="hidden flex flex-col gap-4">
+            
+            <!-- โครงกรอบสายรุ้งและตัวเลขดีไซน์ 3D ตัวใหญ่สะใจ เหมาะสำหรับ Tablet -->
+            <div class="bg-[#FFFDF0] rounded-[2.5rem] shadow-2xl p-6 md:p-8 border-[12px] border-double relative overflow-hidden" 
+                 style="border-color: #f43f5e; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), inset 0 0 40px rgba(251, 191, 36, 0.15)">
+              
+                <!-- แถบสีรุ้งด้านบนสไตล์ภาพอ้างอิงของคุณครู -->
+                <div class="absolute top-0 left-0 right-0 h-4 flex">
+                    <div class="flex-1 bg-purple-600"></div>
+                    <div class="flex-1 bg-blue-500"></div>
+                    <div class="flex-1 bg-green-500"></div>
+                    <div class="flex-1 bg-yellow-400"></div>
+                    <div class="flex-1 bg-orange-500"></div>
+                    <div class="flex-1 bg-red-500"></div>
+                </div>
+
+                <!-- ใหม่! แถบเม็ดไข่มุกแสดงความคืบหน้ารวมในการทำโจทย์ 12 ข้อ -->
+                <div class="flex justify-center gap-1.5 mb-5 mt-2 bg-gray-50/50 py-2.5 px-4 rounded-2xl border border-gray-200/40">
+                    <span class="text-[10px] text-gray-500 font-bold self-center mr-1">ความคืบหน้า:</span>
+                    <div id="progress-dots" class="flex gap-1.5">
+                        <!-- เม็ดไข่มุก 12 ข้อจะรันสีตามคำตอบสดตรงนี้ -->
+                    </div>
+                </div>
+
+                <!-- หัวสถานะข้อและคะแนนสะสม -->
+                <div class="flex justify-between items-center mb-6">
+                    <span id="step-badge" class="bg-rose-100 text-rose-800 text-xs md:text-sm font-black px-4 py-1.5 rounded-full border border-rose-300">
+                        แม่ 2 • ข้อที่ 1/12
+                    </span>
+                    
+                    <!-- สัญญาณไฟกะพริบตามจังหวะเตือนเวลาใกล้หมด -->
+                    <div id="timer-badge" class="flex items-center gap-1.5 bg-yellow-100 text-yellow-800 text-xs font-black px-3 py-1 rounded-full border border-yellow-300">
+                        <span id="timer-dot" class="w-3.5 h-3.5 rounded-full bg-emerald-500 inline-block transition-all duration-150"></span>
+                        <span id="timer-text">เหลือเวลา: 3.0 วินาที</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs md:text-sm font-black px-4 py-1.5 rounded-full border border-emerald-300">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16"/></svg>
+                        <span id="playing-score">คะแนนสะสม: 0</span>
+                    </div>
+                </div>
+
+                <!-- ตัวเลขสูตรคูณสีแดงขอบดำหนาสามมิติสะดุดตา -->
+                <div class="text-center my-4 md:my-8 h-[120px] flex flex-col items-center justify-center relative">
+                    <div id="question-text" class="text-7xl md:text-8xl font-black text-rose-600 tracking-wider select-none transform transition-all text-outline"
+                         style="font-family: 'system-ui', sans-serif;">
+                        2 x 1
+                    </div>
+                    <!-- ข้อความโชว์คอมโบต่อเนื่องเมื่อตอบถูกหลายข้อรวด -->
+                    <div id="combo-display" class="hidden absolute -bottom-2 text-sm md:text-base font-black text-orange-500 bg-orange-50 border border-orange-200 px-3 py-0.5 rounded-full animate-bounce">
+                        คอมโบต่อเนื่อง 2 ข้อแล้ว! 🔥
+                    </div>
+                </div>
+
+                <!-- ปุ่มเลือกคำตอบ 3 ตัวเลือกยักษ์ จิ้มสัมผัสง่ายเหมาะกับนิ้วเด็กๆ บน Tablet -->
+                <div id="options-container" class="grid grid-cols-3 gap-4 md:gap-6 mt-4">
+                    <!-- ปุ่มช้อยส์ 3 ตัวเลือกจะถูกสร้างขึ้นตรงนี้ -->
+                </div>
+
+                <!-- แถบหลอดแก้วแสดงเวลาจับเวลาถอยหลัง 3 วินาที -->
+                <div id="progress-bar-container" class="w-full bg-gray-200 rounded-full h-3 mt-8 overflow-hidden">
+                    <div id="progress-bar-fill" class="bg-emerald-500 h-3 rounded-full transition-all" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- คอนโทรลบาร์ด้านล่างขณะเล่นเกม -->
+            <div class="bg-white p-4 rounded-2xl shadow-lg border-4 border-cyan-400 flex items-center justify-between gap-4">
+                <button onclick="goBackToMenu()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-4 py-2.5 rounded-xl border-2 border-gray-300 text-sm transition-all cursor-pointer">
+                  ⬅ เมนูเลือกแม่
+                </button>
+
+                <div class="flex items-center gap-3">
+                  <button onclick="restartLevel()" class="p-3 rounded-full bg-sky-500 hover:bg-sky-600 text-white shadow-md transition-all cursor-pointer" title="รีสตาร์ท">
+                      <!-- ไอคอนรีสตาร์ท -->
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3.5 11a8 8 0 1 1 .5 4m-.5-5v5h5"/></svg>
+                  </button>
+                </div>
+
+                <div class="text-right text-xs text-gray-500 font-black hidden sm:block">
+                  <div id="bottom-table-display">แม่สูตรคูณ: 2</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 3. หน้าสรุปผลคะแนนและดวงดาว (Summary View) -->
+        <div id="summary-view" class="hidden bg-white rounded-3xl shadow-2xl p-6 border-8 border-yellow-400 max-w-lg mx-auto text-center animate-fade-in">
+            <!-- ไอคอนรางวัลดิ้นได้ -->
+            <svg class="mx-auto text-yellow-500 w-16 h-16 animate-bounce" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="7"/>
+                <path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/>
+            </svg>
+            <h2 class="text-3xl font-black text-rose-600 mt-3 font-sans">สรุปผลการเล่น</h2>
+            <p id="summary-table-title" class="text-lg font-bold text-gray-600 mt-1">แม่ 2</p>
+
+            <!-- ดวงดาวแจกแจงคุณภาพการท่องของนักเรียน -->
+            <div id="stars-container" class="flex justify-center gap-2 my-5">
+                <!-- เจนดวงดาวตามคะแนนในสคริปต์ด้านล่าง -->
+            </div>
+
+            <!-- คะแนนแสดงกล่องใหญ่ -->
+            <div class="bg-yellow-50 border-4 border-yellow-300 rounded-3xl p-5 mb-4 grid grid-cols-2 divide-x-2 divide-yellow-200">
+              <div class="p-2">
+                  <span class="block text-gray-500 font-bold text-[11px] mb-1">คะแนนรวมสำเร็จ</span>
+                  <span id="final-score-value" class="text-5xl font-black text-rose-500">0</span>
+                  <span class="text-lg font-bold text-gray-700"> / 12</span>
+              </div>
+              <div class="p-2">
+                  <span class="block text-gray-500 font-bold text-[11px] mb-1">คอมโบสูงสุด 🔥</span>
+                  <span id="final-combo-value" class="text-5xl font-black text-orange-500">0</span>
+                  <span class="text-lg font-bold text-gray-700"> ข้อ</span>
+              </div>
+            </div>
+
+            <!-- ตารางสรุปรายข้อ ชี้เป้าให้เห็นจุดที่เด็กทำผิด หรือตอบไม่ทัน -->
+            <div class="bg-gray-50 rounded-2xl p-4 max-h-48 overflow-y-auto mb-6 text-left border-2 border-gray-200 no-scrollbar">
+              <h3 class="font-bold text-sm text-gray-600 mb-2">ตารางทบทวนวิเคราะห์ผลงาน:</h3>
+              <div id="summary-breakdown-list" class="space-y-1.5 text-xs font-semibold">
+                <!-- รายการผลคำตอบรายข้อรันที่นี่ -->
+              </div>
+            </div>
+
+            <!-- แถบปุ่มควบคุม -->
+            <div class="flex flex-col gap-2">
+                <button id="retry-wrongs-btn" onclick="startRetryWrongMode()" class="hidden bg-amber-500 hover:bg-amber-600 text-white font-extrabold py-3.5 px-6 rounded-2xl border-b-4 border-amber-700 shadow-lg text-lg transition-all animate-pulse cursor-pointer">
+                  ⚡ ฝึกฝนและแก้ตัวเฉพาะข้อที่ตอบผิด/ตอบไม่ทัน
+                </button>
+
+                <div class="flex gap-2">
+                    <button onclick="restartLevel()" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-4 rounded-xl shadow transition-all cursor-pointer">
+                      🔄 ลองเล่นใหม่อีกรอบ
+                    </button>
+                    <button onclick="goBackToMenu()" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-4 rounded-xl shadow transition-all cursor-pointer">
+                      🏠 กลับเมนูหลัก
+                    </button>
+                </div>
+            </div>
+        </div>
+
+      </main>
+
+      <!-- แถบตัวการ์ตูนมาสคอตหนูน้อยคณิตศาสตร์น่ารักพร้อมบับเบิ้ลกล่องข้อความ -->
+      <footer class="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-lg p-3 border-4 border-rose-300 flex items-center gap-4 relative mt-2 animate-bounce-slow">
+        <div id="mascot-svg-wrapper" class="flex-shrink-0 relative">
+          <!-- โค้ด SVG ของเด็กชายแสนซนจะถูกสร้างและอัปเดตอารมณ์ทางโค้ดที่นี่ -->
+        </div>
+        
+        <div class="flex-grow bg-rose-50 rounded-2xl p-3 border-2 border-rose-100 relative">
+          <div class="absolute left-0 top-1/2 transform -translate-x-2 -translate-y-1/2 w-4 h-4 bg-rose-50 rotate-45 border-l-2 border-b-2 border-rose-100"></div>
+          <span class="text-xs font-black text-rose-500 block mb-0.5">หนูน้อยสูตรคูณบอกเด็กๆ:</span>
+          <p id="mascot-bubble-text" class="text-xs md:text-sm text-gray-700 font-bold leading-relaxed">
+            ยินดีต้อนรับจ้าเด็กๆ! เลือกปรับวินาทีความยาก และแตะปุ่มเลือกแม่สูตรคูณเพื่อประลองเวลากันเลยน้า!
+          </p>
+        </div>
+      </footer>
+
+      <script>
+        // โมเดลข้อมูลเกมหลัก
+        const state = {
+            gameState: 'menu', 
+            selectedTable: 2,
+            isRandomMode: false, // บ่งชี้ว่าอยู่ในโหมดสุ่มรวมมิตรหรือไม่
+            questions: [], // เก็บอาเรย์ของคำถาม [{table: X, multiplier: Y}, ...]
+            currentStep: 0,
+            score: 0,
+            combo: 0, // ยอดคะแนนตอบถูกติดๆ กันในปัจจุบัน
+            maxCombo: 0, // ยอดสถิติคอมโบสูงสุดในรอบเล่นนี้
+            timeLimit: 3.0, // จำกัดเวลาต่อข้อ เริ่มต้นที่ 3 วินาที (ปรับเปลี่ยนได้ 3, 5, 10, 0 = ไม่จับเวลา)
+            timeLeft: 3.0, 
+            timerInterval: null, // ตัวเก็บอินเทอร์วัลนับถอยหลัง
+            transitionTimeout: null, // ตัวเก็บการหน่วงเวลา 1.5 วินาทีก่อนสลับข้อ
+            answersLog: {}, 
+            wrongQuestions: [],
+            isLockAnswer: false, 
+            isRetryWrongsOnly: false, 
+            retryIndices: [],
+            isMuted: false // การตั้งค่าเปิดปิดเสียงดนตรี ติ๊ก-ต็อก
+        };
+
+        const TOTAL_STEPS = 12;
+
+        // ระบบเสียงสังเคราะห์ด้วย Web Audio API (รันออฟไลน์ได้ดี 100%)
+        let audioCtx;
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // ระบบเคลียร์การหน่วงเวลาทั้งหมด ป้องกันเสียงค้าง
+        function stopAllTimersAndTransitions() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+            if (state.transitionTimeout) {
+                clearTimeout(state.transitionTimeout);
+                state.transitionTimeout = null;
+            }
+        }
+
+        // ตัวปลดล็อกเสียงของเบราว์เซอร์อัตโนมัติเมื่อสัมผัส Tablet
+        function unlockAudio() {
+            initAudioContext();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            window.removeEventListener('click', unlockAudio);
+            window.removeEventListener('touchstart', unlockAudio);
+        }
+        window.addEventListener('click', unlockAudio);
+        window.addEventListener('touchstart', unlockAudio);
+
+        // ฟังก์ชันสลับเปิด-ปิดเสียง
+        function toggleMute() {
+            state.isMuted = !state.isMuted;
+            const btn = document.getElementById('sound-btn-icon');
+            if (state.isMuted) {
+                btn.innerText = "🔇";
+                updateMascot('idle', "ปิดเสียงดนตรีเรียบร้อยจ้า! เหมาะสำหรับเล่นเงียบๆ ทบทวนในห้องเรียนนะจ๊ะ");
+            } else {
+                btn.innerText = "🔊";
+                updateMascot('happy', "เปิดเสียงเอฟเฟกต์แสนสนุกเรียบร้อยแล้วจ้า! มาฟังเสียง ติ๊ก-ต็อก ท้าทายกันเลย!");
+                playSound('click');
+            }
+        }
+
+        function playSound(type) {
+            if (state.isMuted) return; // หากตั้งค่าปิดเสียงอยู่ ให้ข้ามไปทันที
+            
+            initAudioContext();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'tick') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); 
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16); 
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime); 
+                osc.frequency.linearRampToValueAtTime(120, audioCtx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'timeout') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(100, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'complete') {
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.type = 'triangle';
+                    o.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.06);
+                    g.gain.setValueAtTime(0.08, audioCtx.currentTime + idx * 0.06);
+                    g.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + idx * 0.06 + 0.2);
+                    o.start(audioCtx.currentTime + idx * 0.06);
+                    o.stop(audioCtx.currentTime + idx * 0.06 + 0.25);
+                });
+            } else if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            }
+        }
+
+        // 6. ปรับเปลี่ยนการตั้งเวลาจับเวลาถอยหลัง (Time Limit Selection)
+        function selectTimeLimit(seconds) {
+            playSound('click');
+            state.timeLimit = seconds;
+
+            // รีเซ็ตการตกแต่งสถานะของระดับความยากในหน้าเมนูหลัก
+            const limits = [3.0, 5.0, 10.0, 0];
+            limits.forEach(limit => {
+                const element = document.getElementById(`time-limit-${limit === 0 ? '0' : limit}`);
+                if (limit === seconds) {
+                    element.className = "py-2.5 px-2 rounded-xl text-xs font-black border-2 transition-all shadow-md scale-105 bg-rose-500 text-white border-rose-600";
+                } else {
+                    element.className = "py-2.5 px-2 rounded-xl text-xs font-black border-2 transition-all shadow-sm bg-white text-gray-700 border-gray-200 hover:bg-gray-50";
+                }
+            });
+        }
+
+        // 7. วาดตารางเมนูเลือกแม่สูตรคูณ 2-12
+        function renderMenuGrid() {
+            const grid = document.getElementById('table-buttons-grid');
+            grid.innerHTML = '';
+            for (let i = 2; i <= 12; i++) {
+                const btn = document.createElement('button');
+                btn.onclick = () => startGame(i);
+                btn.className = "group bg-gradient-to-br from-amber-50 to-amber-100 hover:from-amber-100 hover:to-amber-200 border-4 border-amber-300 text-amber-900 rounded-2xl py-4 px-4 font-black text-xl flex flex-col items-center justify-center gap-1 transition-all transform active:scale-95 shadow cursor-pointer";
+                btn.innerHTML = `
+                    <span class="text-xs text-amber-700 font-bold">สูตรคูณ</span>
+                    <span class="text-3xl font-black text-amber-800">แม่ ${i}</span>
+                `;
+                grid.appendChild(btn);
+            }
+        }
+
+        // 8. เริ่มต้นการเล่นเกมสูตรคูณที่เลือก
+        function startGame(tableNum) {
+            stopAllTimersAndTransitions();
+            initAudioContext();
+            playSound('click');
+            
+            state.score = 0;
+            state.combo = 0;
+            state.maxCombo = 0;
+            state.answersLog = {};
+            state.wrongQuestions = [];
+            state.isLockAnswer = false;
+            state.isRetryWrongsOnly = false;
+            state.currentStep = 0;
+
+            if (tableNum === 'random') {
+                state.isRandomMode = true;
+                state.selectedTable = 'random';
+                // สร้างคำถามสุ่มล่วงหน้า 12 ข้อแบบสลับสับเปลี่ยนแม่
+                state.questions = Array.from({ length: TOTAL_STEPS }, () => {
+                    const randomTable = Math.floor(Math.random() * 11) + 2; 
+                    const randomMultiplier = Math.floor(Math.random() * 12) + 1; 
+                    return { table: randomTable, multiplier: randomMultiplier };
+                });
+                
+                document.getElementById('bottom-table-display').innerText = `สุ่มรวมมิตรทุกแม่ 2-12`;
+                updateMascot('idle', `โหมดสุ่มลับสมองสลับแม่ยินดีต้อนรับจ้า! มาฝึกฝนและท้าทายจังหวะกันเลยนะเด็กๆ!`);
+            } else {
+                state.isRandomMode = false;
+                state.selectedTable = tableNum;
+                state.questions = Array.from({ length: TOTAL_STEPS }, (_, i) => ({
+                    table: tableNum,
+                    multiplier: i + 1
+                }));
+                
+                document.getElementById('bottom-table-display').innerText = `แม่สูตรคูณ: ${tableNum}`;
+                updateMascot('idle', `แม่สูตรคูณ แม่ ${tableNum} เริ่มเล่นได้เลยครับเด็กๆ! ท่องบ่อยๆ สมองฉลาดไวแน่นอน`);
+            }
+
+            state.gameState = 'playing';
+            document.getElementById('menu-view').classList.add('hidden');
+            document.getElementById('playing-view').classList.remove('hidden');
+            
+            document.getElementById('playing-score').innerText = `คะแนนสะสม: 0`;
+
+            // เตรียมเม็ดProgressไข่มุก 12 เม็ดเริ่มต้น
+            renderProgressDots();
+            loadQuestion();
+        }
+
+        // ระบบจัดพิมพ์เม็ดไข่มุกเพื่อระบุความคืบหน้ารวม
+        function renderProgressDots() {
+            const dotsContainer = document.getElementById('progress-dots');
+            dotsContainer.innerHTML = '';
+            const totalDots = state.isRetryWrongsOnly ? state.retryIndices.length : TOTAL_STEPS;
+            for (let i = 0; i < totalDots; i++) {
+                dotsContainer.innerHTML += `
+                    <span id="progress-dot-${i}" class="w-4 h-4 rounded-full border border-gray-300 bg-white transition-all shadow-sm"></span>
+                `;
+            }
+        }
+
+        // 9. โหลดคำถามและเรนเดอร์คำถามรายข้อ
+        function loadQuestion() {
+            state.isLockAnswer = false;
+            const stepIdx = state.isRetryWrongsOnly ? state.retryIndices[state.currentStep] : state.currentStep;
+            
+            const question = state.questions[stepIdx];
+            const tableNum = question.table;
+            const multiplier = question.multiplier;
+            const correctAns = tableNum * multiplier;
+
+            // ซ่อนแถบแจ้งเตือนคอมโบในแต่ละการขึ้นโจทย์ข้อใหม่ชั่วคราว
+            document.getElementById('combo-display').classList.add('hidden');
+
+            const totalStepsInThisRound = state.isRetryWrongsOnly ? state.retryIndices.length : TOTAL_STEPS;
+            const headerLabel = state.isRandomMode ? `โหมดสุ่มทุกแม่` : `แม่ ${tableNum}`;
+            document.getElementById('step-badge').innerText = `${headerLabel} • ข้อที่ ${state.currentStep + 1}/${totalStepsInThisRound}`;
+            
+            document.getElementById('question-text').innerText = `${tableNum} x ${multiplier}`;
+
+            // ทำการปรับปรุงเม็ดไข่มุกข้อปัจจุบันให้กะพริบเพื่อระบุข้อปัจจุบัน
+            const currentDot = document.getElementById(`progress-dot-${state.currentStep}`);
+            if (currentDot) {
+                currentDot.className = "w-4 h-4 rounded-full border-2 border-cyan-500 bg-cyan-100 animate-ping shadow-sm";
+            }
+
+            // สุ่มจัดวางช้อยส์ 3 ตัวเลือก
+            const options = generateOptions(tableNum, multiplier - 1, correctAns);
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.id = `option-btn-${option}`;
+                btn.className = "border-4 bg-[#FFFDF0] hover:bg-yellow-50 text-rose-600 border-gray-400 rounded-[1.5rem] py-4 md:py-6 text-3xl md:text-4xl font-black transition-all transform hover:scale-105 active:scale-95 shadow-md flex items-center justify-center cursor-pointer";
+                btn.innerText = option;
+                btn.onclick = () => submitAnswer(option, correctAns);
+                container.appendChild(btn);
+            });
+
+            // ตรวจสอบระบบจับเวลา: หากผู้เรียนเลือกแบบไม่จับเวลา (No Limit / 0) ให้ซ่อนแผงเวลารันฟรี
+            const timerBadge = document.getElementById('timer-badge');
+            const progressContainer = document.getElementById('progress-bar-container');
+            if (state.timeLimit === 0) {
+                timerBadge.classList.add('hidden');
+                progressContainer.classList.add('hidden');
+            } else {
+                timerBadge.classList.remove('hidden');
+                progressContainer.classList.remove('hidden');
+                startTimer();
+            }
+        }
+
+        // สุ่มตัวเลือกลวง
+        function generateOptions(tableNum, stepIdx, correctVal) {
+            const distractors = new Set([correctVal]);
+            const potentials = [
+                correctVal + tableNum,
+                correctVal - tableNum,
+                correctVal + 2,
+                correctVal - 2,
+                correctVal + 10,
+                correctVal - 10,
+                (tableNum + 1) * (stepIdx + 1),
+                (tableNum - 1) * (stepIdx + 1)
+            ].filter(v => v > 0 && v !== correctVal);
+
+            const shuffled = potentials.sort(() => 0.5 - Math.random());
+            for (let val of shuffled) {
+                if (distractors.size >= 3) break;
+                distractors.add(val);
+            }
+            while (distractors.size < 3) {
+                distractors.add(correctVal + Math.floor(Math.random() * 10) + 1);
+            }
+            return Array.from(distractors).sort((a, b) => a - b);
+        }
+
+        // 10. ระบบจำกัดเวลาถอยหลัง (Timer Engine)
+        function startTimer() {
+            stopAllTimersAndTransitions();
+            state.timeLeft = state.timeLimit;
+            
+            updateTimerUI();
+
+            let lastTickedSecond = Math.ceil(state.timeLimit);
+
+            state.timerInterval = setInterval(() => {
+                if (state.isLockAnswer) return;
+
+                state.timeLeft -= 0.1;
+                if (state.timeLeft <= 0) {
+                    state.timeLeft = 0;
+                    updateTimerUI();
+                    handleTimeout(); 
+                } else {
+                    updateTimerUI();
+                    
+                    const currentCeilSecond = Math.ceil(state.timeLeft);
+                    if (currentCeilSecond < lastTickedSecond) {
+                        playSound('tick');
+                        lastTickedSecond = currentCeilSecond;
+                    }
+                }
+            }, 100);
+        }
+
+        function updateTimerUI() {
+            if (state.timeLimit === 0) return; // ข้ามขั้นตอนนี้หากเป็นโหมดไม่จับเวลา
+
+            const percentage = (state.timeLeft / state.timeLimit) * 100;
+            const bar = document.getElementById('progress-bar-fill');
+            const dot = document.getElementById('timer-dot');
+            const text = document.getElementById('timer-text');
+
+            bar.style.width = `${percentage}%`;
+            text.innerText = `เหลือเวลา: ${state.timeLeft.toFixed(1)} วินาที`;
+
+            if (state.timeLeft > (state.timeLimit * 0.5)) {
+                bar.className = "bg-emerald-500 h-3 rounded-full transition-all";
+                dot.className = "w-3.5 h-3.5 rounded-full bg-emerald-500 inline-block";
+            } else if (state.timeLeft > (state.timeLimit * 0.25)) {
+                bar.className = "bg-amber-500 h-3 rounded-full transition-all";
+                dot.className = "w-3.5 h-3.5 rounded-full bg-amber-500 inline-block animate-ping";
+            } else {
+                bar.className = "bg-rose-500 h-3 rounded-full transition-all";
+                dot.className = "w-3.5 h-3.5 rounded-full bg-rose-500 inline-block animate-ping";
+            }
+        }
+
+        // 11. ตรวจคำตอบที่จิ้มสัมผัส
+        function submitAnswer(userAns, correctAns) {
+            if (state.isLockAnswer) return;
+            state.isLockAnswer = true;
+            stopAllTimersAndTransitions();
+
+            const stepIdx = state.isRetryWrongsOnly ? state.retryIndices[state.currentStep] : state.currentStep;
+            const isCorrect = userAns === correctAns;
+            const question = state.questions[stepIdx];
+
+            // ไฮไลต์ผลการคัดเลือก
+            const buttons = document.getElementById('options-container').children;
+            for (let btn of buttons) {
+                const val = parseInt(btn.innerText);
+                if (val === correctAns) {
+                    btn.className = "border-4 bg-emerald-500 text-white border-emerald-700 rounded-[1.5rem] py-4 md:py-6 text-3xl md:text-4xl font-black shadow-md flex items-center justify-center animate-pulse";
+                } else if (val === userAns && !isCorrect) {
+                    btn.className = "border-4 bg-rose-500 text-white border-rose-700 rounded-[1.5rem] py-4 md:py-6 text-3xl md:text-4xl font-black shadow-md flex items-center justify-center";
+                } else {
+                    btn.className = "border-4 bg-gray-100 text-gray-300 border-gray-200 rounded-[1.5rem] py-4 md:py-6 text-3xl md:text-4xl font-black shadow-md flex items-center justify-center opacity-40";
+                }
+            }
+
+            // ใหม่! อัปเดตสีเม็ดไข่มุกเพื่อระบุผลลัพธ์
+            const currentDot = document.getElementById(`progress-dot-${state.currentStep}`);
+            if (isCorrect) {
+                state.score += 1;
+                state.combo += 1;
+                if (state.combo > state.maxCombo) {
+                    state.maxCombo = state.combo;
+                }
+                
+                if (currentDot) {
+                    currentDot.className = "w-4 h-4 rounded-full border border-emerald-600 bg-emerald-500 shadow-sm";
+                }
+
+                // หากตอบถูกต่อเนื่องให้ยิงคอมโบพุ่งเตะตาเด็ก
+                if (state.combo >= 2) {
+                    const comboDisplay = document.getElementById('combo-display');
+                    comboDisplay.innerText = `ตอบถูกต่อเนื่อง ${state.combo} ข้อแล้ว! 🔥`;
+                    comboDisplay.classList.remove('hidden');
+                }
+
+                document.getElementById('playing-score').innerText = `คะแนนสะสม: ${state.score}`;
+                updateMascot('happy', `เก่งมากจ้า! ตอบคำถามถูกต้องแล้วจ้า ได้สะสมคอมโบแล้วนะ!`);
+                playSound('correct');
+            } else {
+                state.combo = 0; // ตัดสถิติคอมโบต่อเนื่องเป็นศูนย์
+                if (currentDot) {
+                    currentDot.className = "w-4 h-4 rounded-full border border-rose-600 bg-rose-500 shadow-sm";
+                }
+                updateMascot('sad', `เกือบถูกแล้วเชียวจ้า! ${question.table} x ${question.multiplier} ได้เฉลยคือ ${correctAns} นะจ๊ะ`);
+                playSound('wrong');
+            }
+
+            state.answersLog[stepIdx] = {
+                userAns: userAns,
+                correctAns: correctAns,
+                isCorrect: isCorrect,
+                isTimeout: false
+            };
+
+            state.transitionTimeout = setTimeout(nextStep, 1500);
+        }
+
+        // 12. กรณีหมดเวลาคิดเลขเร็ว
+        function handleTimeout() {
+            state.isLockAnswer = true;
+            stopAllTimersAndTransitions();
+
+            state.combo = 0; // ล้างคอมโบสะสมข้อทันที
+
+            const stepIdx = state.isRetryWrongsOnly ? state.retryIndices[state.currentStep] : state.currentStep;
+            const question = state.questions[stepIdx];
+            const correctAns = question.table * question.multiplier;
+
+            // เม็ดไข่มุกเป็นสีเหลืองเตือนใจเด็กเรื่องเวลาหมด
+            const currentDot = document.getElementById(`progress-dot-${state.currentStep}`);
+            if (currentDot) {
+                currentDot.className = "w-4 h-4 rounded-full border border-yellow-600 bg-yellow-400 shadow-sm animate-pulse";
+            }
+
+            playSound('timeout');
+            updateMascot('sad', `⏱️ หมดเวลาคิดเลขแล้วคุณหนู! ${question.table} x ${question.multiplier} เท่ากับ ${correctAns} นะจ๊ะ`);
+
+            // เฉลยบนหน้าจอให้เห็นตรงสีเขียว
+            const buttons = document.getElementById('options-container').children;
+            for (let btn of buttons) {
+                const val = parseInt(btn.innerText);
+                if (val === correctAns) {
+                    btn.className = "border-4 bg-emerald-500 text-white border-emerald-700 rounded-[1.5rem] py-4 md:py-6 text-3xl md:text-4xl font-black shadow-md flex items-center justify-center animate-pulse";
+                } else {
+                    btn.className = "border-4 bg-gray-100 text-gray-300 border-gray-200 rounded-[1.5rem] py-4 md:py-6 text-3xl md:text-4xl font-black shadow-md flex items-center justify-center opacity-40";
+                }
+            }
+
+            state.answersLog[stepIdx] = {
+                userAns: null,
+                correctAns: correctAns,
+                isCorrect: false,
+                isTimeout: true
+            };
+
+            state.transitionTimeout = setTimeout(nextStep, 1500);
+        }
+
+        // ไปข้อถัดไป
+        function nextStep() {
+            const totalStepsInThisRound = state.isRetryWrongsOnly ? state.retryIndices.length : TOTAL_STEPS;
+            state.currentStep += 1;
+
+            if (state.currentStep < totalStepsInThisRound) {
+                loadQuestion();
+            } else {
+                handleGameFinish();
+            }
+        }
+
+        // 13. แสดงบอร์ดเมื่อเด็กๆ เล่นรอบนั้นครบ
+        function handleGameFinish() {
+            stopAllTimersAndTransitions();
+            playSound('complete');
+
+            state.gameState = 'summary';
+            document.getElementById('playing-view').classList.add('hidden');
+            document.getElementById('summary-view').classList.remove('hidden');
+
+            document.getElementById('summary-table-title').innerText = state.isRandomMode ? `รวมมิตรทุกแม่สูตรคูณ` : `สูตรคูณ แม่ ${state.selectedTable}`;
+            
+            const totalPlayed = state.isRetryWrongsOnly ? state.retryIndices.length : TOTAL_STEPS;
+            document.getElementById('final-score-value').innerText = state.score;
+            document.getElementById('final-combo-value').innerText = state.maxCombo; // โชว์คอมโบสะสมสูงสุด
+
+            // แจกแจงจำนวนดาวประเมินผล
+            const starsContainer = document.getElementById('stars-container');
+            starsContainer.innerHTML = '';
+            const scorePercentage = (state.score / totalPlayed) * 100;
+            let starsEarned = 1;
+            if (scorePercentage >= 95) starsEarned = 3;
+            else if (scorePercentage >= 60) starsEarned = 2;
+
+            for (let i = 1; i <= 3; i++) {
+                const isLit = i <= starsEarned;
+                const starColor = isLit ? 'text-yellow-400 animate-pulse' : 'text-gray-300';
+                starsContainer.innerHTML += `
+                    <svg class="w-12 h-12 ${starColor}" fill="${isLit ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.907c.961 0 1.371 1.24.588 1.81l-3.97 2.88a1 1 0 00-.364 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.971-2.88a1 1 0 00-1.18 0l-3.97 2.88c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.364-1.118l-3.97-2.88c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                    </svg>
+                `;
+            }
+
+            // รวบรวมข้อที่ทำไม่ถูกต้องเพื่อนำไปใช้ในปุ่มฝึกข้อที่ผิด
+            const wrongs = [];
+            const stepsToCheck = state.isRetryWrongsOnly ? state.retryIndices : Array.from({ length: TOTAL_STEPS }, (_, i) => i);
+            
+            stepsToCheck.forEach(idx => {
+                const log = state.answersLog[idx];
+                if (!log || !log.isCorrect) {
+                    wrongs.push(idx);
+                }
+            });
+            state.wrongQuestions = wrongs;
+
+            const retryBtn = document.getElementById('retry-wrongs-btn');
+            if (wrongs.length > 0) {
+                retryBtn.classList.remove('hidden');
+            } else {
+                retryBtn.classList.add('hidden');
+            }
+
+            // แสดงตารางทบทวนสรุปผลงานวิเคราะห์ข้อคำถาม
+            const breakdown = document.getElementById('summary-breakdown-list');
+            breakdown.innerHTML = '';
+
+            stepsToCheck.forEach(idx => {
+                const log = state.answersLog[idx];
+                const question = state.questions[idx];
+                let statusHTML = '';
+                if (log) {
+                    if (log.isCorrect) {
+                        statusHTML = `<span class="text-emerald-600">✓ ตอบถูก</span>`;
+                    } else if (log.isTimeout) {
+                        statusHTML = `<span class="text-amber-500">⏱ หมดเวลา</span>`;
+                    } else {
+                        statusHTML = `<span class="text-rose-500">✗ ผิด (ตอบ ${log.userAns})</span>`;
+                    }
+                } else {
+                    statusHTML = `<span class="text-rose-500">⏱ หมดเวลา</span>`;
+                }
+
+                breakdown.innerHTML += `
+                    <div class="flex justify-between items-center border-b border-gray-100 pb-1.5 font-sans">
+                        <span class="font-bold">${question.table} x ${question.multiplier} = ${question.table * question.multiplier}</span>
+                        <div>${statusHTML}</div>
+                    </div>
+                `;
+            });
+
+            if (state.score === totalPlayed) {
+                updateMascot('happy', "เก่งที่สุดแสนอัจฉริยะเลยจ้า! ทำคะแนนเต็มรอบนี้สมบูรณ์แบบมากครับคุณหนู!");
+            } else {
+                updateMascot('idle', `รอบนี้คุณหนูทำสำเร็จไปถึง ${state.score} ข้อ และคอมโบสุงสุด ${state.maxCombo} ข้อเลยนะ มาลองจิ้มปุ่มฝึกซ่อมข้อสีเหลืองข้างล่างกันนะจ๊ะ`);
+            }
+        }
+
+        // 14. ปุ่มเริ่มโหมดซ่อมข้อที่ทำผิดหรือคิดเวลาไม่ทัน
+        function startRetryWrongMode() {
+            playSound('click');
+            state.isRetryWrongsOnly = true;
+            state.retryIndices = [...state.wrongQuestions]; 
+            state.currentStep = 0;
+            state.score = 12 - state.wrongQuestions.length; // เริ่มฐานคะแนนจากคะแนนข้อดีที่ผ่านแล้ว
+            state.combo = 0;
+            state.answersLog = {};
+
+            state.gameState = 'playing';
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('playing-view').classList.remove('hidden');
+
+            document.getElementById('playing-score').innerText = `คะแนนสะสม: ${state.score}`;
+            updateMascot('idle', "เริ่มรอบฝึกหัดประชันความเร็วพิเศษ ซ่อมข้อที่เคยตอบพลาดไปแล้วน้า มั่นใจแล้วกดให้ทันเวลาจ้า!");
+            
+            renderProgressDots();
+            loadQuestion();
+        }
+
+        function restartLevel() {
+            stopAllTimersAndTransitions();
+            startGame(state.selectedTable);
+        }
+
+        function goBackToMenu() {
+            stopAllTimersAndTransitions();
+            playSound('click');
+            state.gameState = 'menu';
+            document.getElementById('playing-view').classList.add('hidden');
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('menu-view').classList.remove('hidden');
+
+            updateMascot('idle', "แตะเลือกตั้งค่าจำกัดเวลาที่ถูกใจด้านบน และแตะปุ่มด่านแม่สูตรคูณด้านล่างเพื่อผจญภัยได้เลยจ้า!");
+            renderMenuGrid();
+        }
+
+        // 15. อัปเดตและสั่งงานรูปภาพมาสคอตหนูน้อยสูตรคูณ
+        function updateMascot(mood, bubbleText) {
+            state.mascotMood = mood;
+            if (bubbleText) {
+                document.getElementById('mascot-bubble-text').innerText = bubbleText;
+            }
+
+            const wrapper = document.getElementById('mascot-svg-wrapper');
+            const isHappy = mood === 'happy';
+            const isSad = mood === 'sad';
+            const isThinking = mood === 'thinking';
+
+            let eyesHTML = `
+                <circle cx="44" cy="65" r="6" fill="#1F2937" />
+                <circle cx="76" cy="65" r="6" fill="#1F2937" />
+                <circle cx="46" cy="63" r="2" fill="#FFFFFF" />
+                <circle cx="78" cy="63" r="2" fill="#FFFFFF" />
+                <circle cx="36" cy="72" r="4" fill="#FBBF24" opacity="0.4" />
+                <circle cx="84" cy="72" r="4" fill="#FBBF24" opacity="0.4" />
+            `;
+            let mouthHTML = `<path d="M50,78 Q60,86 70,78" fill="none" stroke="#1F2937" stroke-width="3" stroke-linecap="round" />`;
+
+            if (isHappy) {
+                eyesHTML = `
+                    <path d="M38,62 Q45,52 50,62" fill="none" stroke="#1F2937" stroke-width="4" stroke-linecap="round" />
+                    <path d="M70,62 Q75,52 82,62" fill="none" stroke="#1F2937" stroke-width="4" stroke-linecap="round" />
+                    <circle cx="36" cy="72" r="6" fill="#F43F5E" opacity="0.6" />
+                    <circle cx="84" cy="72" r="6" fill="#F43F5E" opacity="0.6" />
+                `;
+                mouthHTML = `<path d="M48,76 Q60,95 72,76" fill="#EF4444" stroke="#1F2937" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+            } else if (isSad) {
+                eyesHTML = `
+                    <circle cx="44" cy="65" r="7" fill="#1F2937" />
+                    <circle cx="76" cy="65" r="7" fill="#1F2937" />
+                    <path d="M40,55 Q45,58 50,55" fill="none" stroke="#1F2937" stroke-width="2.5" />
+                    <path d="M70,55 Q75,58 80,55" fill="none" stroke="#1F2937" stroke-width="2.5" />
+                    <circle cx="42" cy="63" r="2.5" fill="#FFFFFF" />
+                    <circle cx="74" cy="63" r="2.5" fill="#FFFFFF" />
+                    <path d="M37,73 Q34,80 40,82 Q46,80 43,73 Z" fill="#3B82F6" />
+                `;
+                mouthHTML = `<path d="M48,82 Q60,74 72,82" fill="none" stroke="#1F2937" stroke-width="3" stroke-linecap="round" />`;
+            } else if (isThinking) {
+                eyesHTML = `
+                    <circle cx="44" cy="65" r="7" fill="#1F2937" />
+                    <circle cx="76" cy="65" r="7" fill="#1F2937" />
+                    <ellipse cx="46" cy="62" rx="2" ry="3" fill="#FFFFFF" />
+                    <ellipse cx="78" cy="62" rx="2" ry="3" fill="#FFFFFF" />
+                    <path d="M38,54 L50,56" fill="none" stroke="#1F2937" stroke-width="3" stroke-linecap="round" />
+                    <path d="M68,56 L80,54" fill="none" stroke="#1F2937" stroke-width="3" stroke-linecap="round" />
+                `;
+                mouthHTML = `<circle cx="60" cy="78" r="4" fill="#1F2937" />`;
+            }
+
+            wrapper.innerHTML = `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 md:w-28 md:h-28 transition-all duration-300 transform hover:scale-110">
+                    <ellipse cx="60" cy="112" rx="45" ry="6" fill="rgba(0,0,0,0.15)" />
+                    <circle cx="60" cy="65" r="40" fill="#FFE5D9" stroke="#1F2937" stroke-width="3" />
+                    <path d="M20,60 C20,30 45,15 60,15 C75,15 100,30 100,60 C90,40 75,35 60,40 C45,35 30,40 20,60 Z" fill="#4B5563" stroke="#1F2937" stroke-width="2" />
+                    <path d="M48,32 L54,18 L64,22 L52,34 Z" fill="#4B5563" />
+                    <path d="M30,35 Q60,15 90,35 Q100,45 105,45 Q60,35 15,45 Q20,45 30,35 Z" fill="#F43F5E" />
+                    <ellipse cx="60" cy="22" rx="8" ry="4" fill="#FBBF24" />
+                    ${eyesHTML}
+                    ${mouthHTML}
+                </svg>
+            `;
+        }
+
+        // เริ่มระบบครั้งแรกทันทีเมื่อเบราว์เซอร์พร้อมทำงาน
+        window.onload = function() {
+            renderMenuGrid();
+            updateMascot('idle');
+        };
+      </script>
+</body>
+</html>
